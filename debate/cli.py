@@ -56,6 +56,9 @@ def parse_args():
     parser.add_argument(
         "--save", action="store_true", help="Save transcript + verdict to transcripts/"
     )
+    parser.add_argument(
+    "--save-markdown", action="store_true", help="Also save a readable Markdown version of the transcript + verdict"
+)
     return parser.parse_args()
 
 
@@ -108,6 +111,23 @@ def main():
             )
         print(f"\n{DIM}Saved to {filename}{RESET}")
 
-
+    if args.save_markdown:
+        os.makedirs("transcripts", exist_ok=True)
+        timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+        md_filename = f"transcripts/debate_{timestamp}.md"
+        lines = [f"# Debate: {args.question}\n"]
+        lines.append(f"**Agents:** {', '.join(agent_keys)}  \n**Rounds:** {args.rounds}\n")
+        current_round = None
+        for turn in transcript:
+            if turn["round"] != current_round:
+                current_round = turn["round"]
+                lines.append(f"\n## Round {current_round}\n")
+            lines.append(f"**{turn['agent']}:**\n\n{turn['content']}\n")
+        lines.append("\n## Judge's Synthesis\n")
+        lines.append(verdict)
+        with open(md_filename, "w", encoding="utf-8") as f:
+            f.write("\n".join(lines))
+        print(f"{DIM}Saved Markdown to {md_filename}{RESET}")
+        
 if __name__ == "__main__":
     main()
