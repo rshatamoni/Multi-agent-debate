@@ -15,6 +15,9 @@ import json
 from datetime import datetime, timezone
 
 import anthropic
+from dotenv import load_dotenv
+load_dotenv()
+
 
 from debate.config import AGENT_ROSTER, DEFAULT_ROUNDS
 from debate.agents import build_agents
